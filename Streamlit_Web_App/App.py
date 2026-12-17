@@ -1,26 +1,33 @@
-import streamlit as st
-import plotly.express as px
-import pandas as pd
-import numpy as np
+# required python libraries
+
+from pathlib import Path
 from PIL import Image
+import streamlit as st
+import pandas as pd
 import joblib
+import numpy as np
+import plotly.express as px
+
+# This code insures that streamlit runs from Stream_Web_App folder
+
+BASE_DIR = Path(__file__).resolve().parent
 
 # Load and cache the model and the preprocessor
 @st.cache_resource
 def load_model():
-    return [joblib.load('kmeans_model.pkl'),joblib.load('preprocessor.pkl')]
+    return [joblib.load(BASE_DIR/'kmeans_model.pkl'),joblib.load(BASE_DIR/'preprocessor.pkl')]
 model = load_model()[0]
 preprocessor = load_model()[1]
 
 # Title and Welcome Picture
 st.set_page_config(layout = 'wide')
 st.title('Kmeans Customer Segmentation App')
-picture = Image.open('Welcome_Picture.jpg').resize((1000,200))
-st.image(picture,width = 'stretch')
+picture = Image.open(BASE_DIR/'Welcome_Picture.jpg').resize((1000,200))
+st.image(picture, width = 'stretch')
 
 # Sidebar Customer Image
-customer = Image.open('Customer_Picture.png')
-st.sidebar.image(customer,width = 'content')
+customer = Image.open(BASE_DIR/'Customer_Picture.png')
+st.sidebar.image(customer, width = 'content')
 
 # Welcome question
 st.divider(width = 'stretch')
@@ -49,7 +56,7 @@ col1,col2 = st.columns(2)
 # PCA Scatter plot
 with col2:
     st.divider(width = 'stretch')
-    pca = pd.read_csv('pca_dataframe.csv')
+    pca = pd.read_csv(BASE_DIR/'pca_dataframe.csv')
     pca['clusters'] = pca['Clusters'].astype('str')
     fig = px.scatter(pca, x = 'PCA1', y = 'PCA2', 
                      color = 'clusters',
